@@ -1,14 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useSectionEffects } from "../lib/use-section-effects";
 import { PlayGlass } from "./PlayGlass";
-
-const SERVICES = [
-  ["01", "Short-form edits", "Scroll-stopping cuts shaped around the hook, the beat and the second watch."],
-  ["02", "Motion design", "Graphic systems, kinetic type and transitions that feel made for your brand."],
-  ["03", "Colour & finish", "A considered grade, sound pass and final polish across every deliverable."],
-  ["04", "Social campaigns", "A flexible visual language built to stay coherent across an entire content run."],
-  ["05", "Creative direction", "Concept, references and visual treatment before the first frame hits the timeline."],
-  ["06", "Platform cutdowns", "Native versions for TikTok, Reels and Shorts — never an afterthought crop."],
-] as const;
+import { SplitHeading } from "./SplitHeading";
 
 const PROJECTS = [
   { title: "Crimson Aura", kind: "Motion / Colour", image: "/thumbs/crimson-aura.svg", className: "project-card--wide" },
@@ -92,78 +85,9 @@ function CountUp({ value, suffix }: { value: number; suffix: string }) {
   );
 }
 
-function Icon({ children }: { children: ReactNode }) {
-  return <span className="service-icon" aria-hidden="true">{children}</span>;
-}
-
-function SplitHeading({ eyebrow, children }: { eyebrow: string; children: string }) {
-  return (
-    <div className="section-heading reveal">
-      <p className="section-kicker"><span />{eyebrow}<span /></p>
-      <h2 aria-label={children}>
-        {children.split(" ").map((word, index) => (
-          <span className="word-mask" key={`${word}-${index}`}>
-            <span style={{ transitionDelay: `${index * 55}ms` }}>{word}&nbsp;</span>
-          </span>
-        ))}
-      </h2>
-    </div>
-  );
-}
-
 export function PortfolioSections() {
   const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => {
-        if (entry.isIntersecting) entry.target.classList.add("is-visible");
-      }),
-      { threshold: 0.14, rootMargin: "0px 0px -5%" },
-    );
-
-    root.querySelectorAll(".reveal").forEach((node) => observer.observe(node));
-
-    /**
-     * Moves each glass panel's sheen to sit under the pointer. One delegated
-     * listener rather than a handler per card, and the write is deferred to the
-     * next frame so a fast sweep across a grid of cards costs one style flush
-     * instead of one per pointer event.
-     */
-    let queued: HTMLElement | null = null;
-    let point = { x: 50, y: 0 };
-    let frame = 0;
-
-    const paint = () => {
-      frame = 0;
-      if (!queued) return;
-      queued.style.setProperty("--mx", `${point.x}%`);
-      queued.style.setProperty("--my", `${point.y}%`);
-    };
-
-    const onPointerMove = (event: PointerEvent) => {
-      const panel = (event.target as HTMLElement | null)?.closest<HTMLElement>(".glass-panel");
-      if (!panel) return;
-      const rect = panel.getBoundingClientRect();
-      queued = panel;
-      point = {
-        x: ((event.clientX - rect.left) / rect.width) * 100,
-        y: ((event.clientY - rect.top) / rect.height) * 100,
-      };
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
-
-    root.addEventListener("pointermove", onPointerMove, { passive: true });
-
-    return () => {
-      observer.disconnect();
-      root.removeEventListener("pointermove", onPointerMove);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
+  useSectionEffects(rootRef);
 
   const sendMessage = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -210,22 +134,6 @@ export function PortfolioSections() {
               <CountUp value={stat.value} suffix={stat.suffix} />
               <span>{stat.label}</span>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="services" className="portfolio-section">
-        <SplitHeading eyebrow="What I do">Motion design services</SplitHeading>
-        <div className="service-grid">
-          {SERVICES.map(([number, title, copy], index) => (
-            <article className="glass-panel service-card reveal" style={{ transitionDelay: `${index * 60}ms` }} key={title}>
-              <div className="service-topline">
-                <Icon>{number}</Icon><span>{String(index + 1).padStart(2, "0")}</span>
-              </div>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-              <span className="card-arrow" aria-hidden="true">↗</span>
-            </article>
           ))}
         </div>
       </section>
@@ -340,7 +248,7 @@ export function PortfolioSections() {
         <div className="portfolio-footer">
           <a href="#top" className="footer-brand">Joshua James<span>Motion &amp; edit</span></a>
           <p>© {new Date().getFullYear()} Joshua James. All rights reserved.</p>
-          <div><a href="#selected-work">Work</a><a href="#about">About</a><a href="#services">Services</a><a href="#top">Back to top ↑</a></div>
+          <div><a href="#selected-work">Work</a><a href="#about">About</a><a href="#results">Results</a><a href="#top">Back to top ↑</a></div>
         </div>
       </footer>
     </div>

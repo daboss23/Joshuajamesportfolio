@@ -5,6 +5,7 @@ import { ScrollProgress } from "./components/ScrollProgress";
 import { ReelLightbox } from "./components/ReelLightbox";
 import { ScrollShowcase } from "./components/ScrollShowcase";
 import { PortfolioSections } from "./components/PortfolioSections";
+import { ResultsScene } from "./components/ResultsScene";
 import { ArrivalScene } from "./components/ArrivalScene";
 import { ScrollCue } from "./components/ScrollCue";
 import TubesCursor from "./components/ui/tubes-cursor";
@@ -28,20 +29,12 @@ export default function App() {
       <TubesCursor />
       <ScrollProgress />
 
-      <header className="site-header fixed inset-x-0 top-0 z-[80] flex items-center justify-between px-6 py-5 sm:px-10">
-        <a href="#top" className="site-logo text-sm font-semibold tracking-tight text-white">
-          Joshua James <span>Motion &amp; edit</span>
-        </a>
-        <nav className="header-nav flex items-center gap-6 text-sm text-white/80">
-          <a href="#selected-work" className="hover:text-white">Work</a>
-          <a href="#services" className="hover:text-white">Services</a>
-          <a href="#about" className="hover:text-white">About</a>
-          <a href="#contact" className="header-cta">Let’s talk <span>↗</span></a>
-        </nav>
-      </header>
-
       {/* Above the cursor trail's layer, so no section can be painted over. */}
       <main id="top" className="relative z-[1]">
+        <ArrivalScene />
+
+        <ResultsScene />
+
         <ScrollShowcase reels={REELS} onSelect={open}>
           <div className="showcase__copy pointer-events-none relative z-10 flex h-full flex-col items-center justify-between py-24 text-center sm:py-28">
             <div className="px-6">
@@ -57,8 +50,6 @@ export default function App() {
             </div>
           </div>
         </ScrollShowcase>
-
-        <ArrivalScene />
 
         <PortfolioSections />
       </main>

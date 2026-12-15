@@ -8,6 +8,9 @@ import type { Reel } from "../data/reels";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+/** Timeline units held still before the exit; the exit itself is 1 unit (95%). */
+const HOLD = 60 / 95;
+
 type Props = {
   reels: Reel[];
   onSelect: (reel: Reel) => void;
@@ -40,7 +43,8 @@ export function ScrollShowcase({ reels, onSelect, children }: Props) {
           start: "top top",
           // Explicit, because the section no longer has a height of its own to
           // measure "bottom" against.
-          end: "+=95%",
+          // The first 60% is a hold, so the corridor gets a beat to itself.
+          end: "+=155%",
           /*
            * Pin the wrapper and animate the stage *inside* it. ScrollTrigger
            * writes its own transform onto whatever it pins, so tweening the
@@ -52,12 +56,11 @@ export function ScrollShowcase({ reels, onSelect, children }: Props) {
           scrub: 0.6,
           anticipatePin: 1,
           /*
-           * The arrival scene below creates its trigger independently, and
-           * mount order is not page order. ScrollTrigger has to recalculate in
-           * page order or the pin-spacer measurements downstream are taken
+           * The scenes above create their triggers independently, and
+           * ScrollTrigger has to recalculate in page order or the pin-spacer measurements downstream are taken
            * against stale positions.
            */
-          refreshPriority: 1,
+          refreshPriority: 0,
         },
       });
 
@@ -67,7 +70,7 @@ export function ScrollShowcase({ reels, onSelect, children }: Props) {
       tl.to(
         ".showcase__copy",
         { opacity: 0, y: -70, filter: "blur(10px)", duration: 0.35, ease: "power2.in" },
-        0.05,
+        HOLD + 0.05,
       ).to(
         ".showcase__rush",
         {
@@ -77,7 +80,7 @@ export function ScrollShowcase({ reels, onSelect, children }: Props) {
           duration: 0.8,
           ease: "power2.in",
         },
-        0.2,
+        HOLD + 0.2,
       );
     },
     { scope: root },

@@ -2,19 +2,20 @@ import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { ScrollCue } from "./ScrollCue";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
  * The arrival.
  *
- * The scene the corridor hands off to. It opens inside the crystal tunnel he
- * has just been rushed into, he walks back out of the distance around two
- * thirds in, and it lands on a hero framing with him held to the right of
- * frame. The left third is empty for the whole landing, which is the only
- * reason the name can live there — so the name is *thrown* in from that side
- * while he is still walking toward camera, and settles onto the frame at the
- * moment he does.
+ * The first thing on the page. It opens inside the crystal tunnel, he walks
+ * back out of the distance around two thirds in, and it lands on a hero
+ * framing with him held to the right of frame. The left third is empty for
+ * the whole landing, which is the only reason the name can live there — so
+ * the name is *thrown* in from that side while he is still walking toward
+ * camera, and settles onto the frame at the moment he does. It then dissolves
+ * as the results heading rises underneath.
  *
  * The letters do not arrive as words. Each one starts somewhere else entirely
  * — its own distance, angle and size — JOSHUA falling in from above the frame
@@ -128,7 +129,9 @@ function pickSource(video: HTMLVideoElement, mode: "scrub" | "play"): string {
  */
 function pickMode(): "scrub" | "play" | "still" {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return "still";
-  if (window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768) return "play";
+  // Touch only, never width: a narrow desktop window still has a wheel, and
+  // playing the clip on load there spends the walk-up before anyone scrolls.
+  if (window.matchMedia("(pointer: coarse)").matches) return "play";
   return "scrub";
 }
 
@@ -153,7 +156,6 @@ export function ArrivalScene() {
       if (mode === "still") {
         // The finished composition, held: name on the baseline, last frame of
         // the clip behind it, nothing driven by scroll position.
-        gsap.set(".arrival__inner", { opacity: 1 });
         gsap.set(".arrival__name", { opacity: 1, xPercent: 0 });
         gsap.set(".arrival-char", { opacity: 1, x: 0, y: 0, rotate: 0, rotateY: 0, scale: 1 });
         gsap.set(".arrival__line", { filter: "blur(0px)" });
@@ -165,25 +167,14 @@ export function ArrivalScene() {
       const teardown: (() => void)[] = [];
 
       if (video) {
-        /*
-         * The clip is the heaviest asset on the site and this scene is two
-         * screens down, so it is fetched once the page itself has finished
-         * loading rather than alongside it — no competing with the corridor's
-         * covers for the bandwidth the viewer needs first, and nothing at all
-         * until the rest of the page is up.
-         */
-        const startLoading = () => {
-          video.src = pickSource(video, mode);
-          video.preload = "auto";
-          video.load();
-        };
+        // This is the opening frame of the page, so the clip is fetched at once.
+        video.src = pickSource(video, mode);
+        video.preload = "auto";
+        video.load();
 
-        if (document.readyState === "complete") {
-          startLoading();
-        } else {
-          window.addEventListener("load", startLoading, { once: true });
-          teardown.push(() => window.removeEventListener("load", startLoading));
-        }
+        /* Touch: the clip is played once and left on its last frame. The name
+           still rides the scroll. */
+        if (mode === "play") void video.play().catch(() => {});
       }
 
       if (video && mode === "scrub") {
@@ -233,9 +224,9 @@ export function ArrivalScene() {
           pinSpacing: true,
           scrub: 0.6,
           anticipatePin: 1,
-          // Second pinned scene on the page, so it refreshes after the
-          // corridor above it, which is 1.
-          refreshPriority: 0,
+          // First pinned scene on the page, so it is measured before the
+          // sections below it.
+          refreshPriority: 2,
           // Every scatter distance below is a fraction of the viewport, so
           // they have to be re-measured when the viewport changes.
           invalidateOnRefresh: true,
@@ -247,7 +238,8 @@ export function ArrivalScene() {
        * him already arrived, holding, while the name settles and the scene
        * hands over.
        */
-      tl.fromTo(".arrival__inner", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "none" }, 0);
+      // The cue has done its job as soon as the page moves.
+      tl.to(".arrival__cue", { opacity: 0, duration: 0.4, ease: "none" }, 0.05);
 
       if (mode === "scrub") {
         tl.to(
@@ -395,18 +387,10 @@ export function ArrivalScene() {
          * they never saw arrive.
          */
         .to(".arrival__inner", { opacity: 0, duration: 1.5, ease: "power2.in" }, "out+=0.35")
+        // Still overlaps the top of the next section after it has faded, so it
+        // has to stop taking the pointer.
+        .set(stage, { pointerEvents: "none" }, "out+=1.5")
         .to({}, { duration: 1.1 });
-
-      /* Touch: the clip is played once, on arrival, and left on its last
-         frame. The name still rides the scroll. */
-      if (mode === "play" && video) {
-        ScrollTrigger.create({
-          trigger: stage,
-          start: "top 75%",
-          once: true,
-          onEnter: () => void video.play().catch(() => {}),
-        });
-      }
 
       return () => teardown.forEach((fn) => fn());
     },
@@ -426,7 +410,7 @@ export function ArrivalScene() {
               poster={POSTER_START}
               muted
               playsInline
-              /* Raised to "auto", with a source, once the page has loaded. */
+              /* Raised to "auto", with a source, on mount. */
               preload="none"
               controls={false}
               disablePictureInPicture
@@ -459,6 +443,8 @@ export function ArrivalScene() {
             <p className="arrival__kicker">{KICKER}</p>
             <p className="arrival__blurb">{BLURB}</p>
           </div>
+
+          {mode !== "still" && <ScrollCue label="Scroll to enter" className="arrival__cue" />}
         </div>
       </div>
     </section>

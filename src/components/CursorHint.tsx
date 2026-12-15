@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Tells people the cursor trail is clickable, then gets out of the way.
@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
  * takes it up.
  */
 export function CursorHint() {
+  const ref = useRef<HTMLParagraphElement>(null);
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -19,16 +20,26 @@ export function CursorHint() {
 
     const onClick = () => setDismissed(true);
     window.addEventListener("click", onClick);
-    const timer = setTimeout(() => setDismissed(true), 12000);
+
+    // The corridor is the second scene, so the clock starts when it is reached.
+    let timer = 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      timer = window.setTimeout(() => setDismissed(true), 12000);
+    });
+    if (ref.current) observer.observe(ref.current);
 
     return () => {
       window.removeEventListener("click", onClick);
+      observer.disconnect();
       clearTimeout(timer);
     };
   }, []);
 
   return (
     <p
+      ref={ref}
       className={`cursor-hint flex items-center justify-center gap-2 text-xs tracking-wide text-white/55 transition-opacity duration-700 [text-shadow:0_2px_20px_rgba(0,0,0,0.95)] ${
         dismissed ? "opacity-0" : "opacity-100"
       }`}
