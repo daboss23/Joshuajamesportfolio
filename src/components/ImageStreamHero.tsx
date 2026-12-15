@@ -1,4 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { PlayGlass } from "./PlayGlass";
+import { ReelPoster } from "./ReelPoster";
 import type { Reel } from "../data/reels";
 
 type Props = {
@@ -25,12 +27,18 @@ export function ImageStreamHero({
   onSelect,
   className = "",
   children,
-  speed = 0.035,
+  speed = 0.023,
 }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const progress = useRef(0);
-  const paused = useRef(false);
+  /**
+   * Number of slides currently hovered or focused. A count rather than a
+   * boolean because slides overlap: sliding from one card straight onto its
+   * neighbour fires the new card's enter before the old card's leave, and a
+   * boolean would flap back to "moving" for a frame.
+   */
+  const held = useRef(0);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -75,7 +83,7 @@ export function ImageStreamHero({
     const tick = (now: number) => {
       const dt = Math.min(now - last, 64) / 1000;
       last = now;
-      if (!paused.current && !reduced.matches) {
+      if (held.current === 0 && !reduced.matches) {
         progress.current = (progress.current + dt * speed) % 1;
       }
       layout();
@@ -91,15 +99,15 @@ export function ImageStreamHero({
     };
   }, [reels, speed]);
 
+  // The root's leave handler is a safety net: if a card is unmounted or loses
+  // pointer capture while held (e.g. the lightbox opens over it), its own leave
+  // never fires, so the count is zeroed once the pointer is out of the hero.
   return (
     <div
       ref={rootRef}
       className={`relative isolate overflow-hidden ${className}`}
       style={{ perspective: "1400px" }}
-      onPointerEnter={() => (paused.current = true)}
-      onPointerLeave={() => (paused.current = false)}
-      onFocusCapture={() => (paused.current = true)}
-      onBlurCapture={() => (paused.current = false)}
+      onPointerLeave={() => (held.current = 0)}
     >
       <div
         className="pointer-events-none absolute inset-0"
@@ -114,21 +122,21 @@ export function ImageStreamHero({
               }}
               type="button"
               onClick={() => onSelect(reel)}
+              onPointerEnter={() => (held.current += 1)}
+              onPointerLeave={() => (held.current = Math.max(0, held.current - 1))}
+              onFocus={() => (held.current += 1)}
+              onBlur={() => (held.current = Math.max(0, held.current - 1))}
               aria-label={`Play ${reel.title}`}
               className="group absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
               style={{ width: 280, height: 498, willChange: "transform, opacity" }}
             >
-              <img
-                src={reel.poster}
-                alt={reel.alt}
+              <ReelPoster
+                reel={reel}
                 loading={i < 4 ? "eager" : "lazy"}
-                draggable={false}
                 className="h-full w-full rounded-xl object-cover shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)]"
               />
-              <span className="absolute inset-0 grid place-items-center rounded-xl bg-black/35 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-white/95 text-black">
-                  <PlayIcon />
-                </span>
+              <span className="pointer-events-none absolute inset-0 grid place-items-center rounded-xl bg-black/10 transition-colors duration-300 group-hover:bg-black/20">
+                <PlayGlass />
               </span>
               <span className="pointer-events-none absolute inset-x-0 bottom-0 rounded-b-xl bg-gradient-to-t from-black/80 to-transparent p-4 text-left text-sm font-medium text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                 {reel.title}
@@ -138,18 +146,14 @@ export function ImageStreamHero({
         </div>
       </div>
 
-      {/* Vignette keeps the copy readable over the stream. */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(5,5,5,0.9)_0%,rgba(5,5,5,0.25)_45%,rgba(5,5,5,0.9)_100%)]" />
+      {/*
+        No vignette here. A full-bleed overlay tinted the hero but stopped dead
+        at its bottom edge, which read as a dark panel sitting over the page.
+        The headline gets its contrast from its own text-shadow instead, so the
+        cursor tubes stay at full strength right through the section.
+      */}
 
       {children}
     </div>
-  );
-}
-
-function PlayIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.4-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z" />
-    </svg>
   );
 }

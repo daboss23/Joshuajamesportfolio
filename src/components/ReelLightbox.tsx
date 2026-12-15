@@ -34,7 +34,9 @@ export function ReelLightbox({ reel, onClose, onStep }: Props) {
       role="dialog"
       aria-modal="true"
       aria-label={reel.title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
+      // Above the cursor trail and every piece of fixed chrome: a player that
+      // has rainbow tubes crawling across it is not a player.
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
       onClick={onClose}
     >
       <div
@@ -53,19 +55,31 @@ export function ReelLightbox({ reel, onClose, onStep }: Props) {
               loop
               className="h-full w-full object-cover"
             />
-          ) : reel.embedSrc ? (
+          ) : reel.driveId ? (
+            /*
+              Drive's chrome, pushed out of frame rather than painted over.
+
+              The player is cross-origin, so its "open in new window" button
+              cannot be hidden from here — but it is pinned to the top right of
+              the *iframe*, while the clip itself is centred inside it. So the
+              iframe is run far wider than the frame and centred: the reel is
+              still height-fitted and dead centre, and the chrome now sits out
+              in the pillarbox either side, which this container clips off. A
+              patch over the corner was the earlier attempt and showed as a
+              black square whenever the frame under it was not black.
+            */
             <iframe
               key={reel.id}
-              src={reel.embedSrc}
+              src={`https://drive.google.com/file/d/${reel.driveId}/preview?autoplay=1`}
               title={reel.title}
-              allow="autoplay; fullscreen"
+              allow="autoplay; encrypted-media; fullscreen"
               allowFullScreen
-              className="h-full w-full border-0"
+              className="absolute left-1/2 top-0 h-full w-[230%] -translate-x-1/2 border-0"
             />
           ) : (
             <div className="grid h-full place-items-center p-6 text-center text-sm text-mute">
-              No video file set for “{reel.title}”. Add a <code>videoSrc</code> in{" "}
-              <code>src/data/reels.ts</code>.
+              No video set for “{reel.title}”. Add a <code>videoSrc</code> or{" "}
+              <code>driveId</code> in <code>src/data/reels.ts</code>.
             </div>
           )}
         </div>
