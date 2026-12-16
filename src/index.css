@@ -473,9 +473,9 @@ body {
 
 .about-block {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.8fr) minmax(180px, 0.42fr);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 1.02fr) minmax(150px, 0.34fr);
   align-items: center;
-  gap: clamp(2rem, 5vw, 5.5rem);
+  gap: clamp(2rem, 3.6vw, 4rem);
   min-height: 82svh;
   padding-top: clamp(7rem, 11vw, 11rem);
   padding-bottom: clamp(5rem, 9vw, 9rem);
@@ -530,7 +530,9 @@ body {
 .about-frame {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
+  /* The recording is square with a blank strip down its right edge; this
+     shape drops the strip and keeps every column. */
+  aspect-ratio: 1022 / 1080;
   border-radius: 1.45rem;
   background: #090b14;
 }
@@ -539,12 +541,64 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 45%, rgb(3 4 8 / 0.82));
+  background: linear-gradient(180deg, rgb(3 4 8 / 0.3) 45%, rgb(3 4 8 / 0.88));
+  pointer-events: none;
 }
 
-.about-frame img {
-  width: 100%; height: 100%; object-fit: cover;
-  animation: visualDrift 8s ease-in-out infinite alternate;
+.about-frame.is-playing::after { display: none; }
+
+.about-frame video {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+
+/* Replaced by .video-expand; Chromium leaves a greyed-out one behind. */
+.about-frame video::-webkit-media-controls-fullscreen-button { display: none; }
+
+.video-expand,
+.video-close {
+  position: absolute;
+  z-index: 3;
+  top: 0.9rem; right: 0.9rem;
+  display: grid;
+  width: 2.75rem; height: 2.75rem;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 50%;
+  color: white;
+  background: rgb(8 10 18 / 0.78);
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+
+.video-expand:hover, .video-close:hover { background: rgb(40 46 70 / 0.95); }
+.video-expand:focus-visible, .video-close:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.video-expand svg { width: 1.2rem; height: 1.2rem; }
+
+.video-dialog {
+  width: 100vw; height: 100dvh;
+  max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  background: #05060a;
+}
+
+.video-dialog::backdrop { background: #05060a; }
+
+.video-stage {
+  position: relative;
+  display: grid;
+  width: 100%; height: 100%;
+  place-items: center;
+  background: #05060a;
+}
+
+/* Same crop as the frame, as large as the window allows. */
+.about-frame .video-stage video {
+  width: min(100vw, calc(100dvh * 1022 / 1080));
+  height: auto;
+  aspect-ratio: 1022 / 1080;
 }
 
 /* Placement only — the glass itself is `.play-glass` inside it. */
@@ -591,7 +645,12 @@ body {
 .results-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.5rem;
+  /* The graphics differ slightly in height: line up their middles. */
+  align-items: center;
+  /* Room between rows for the cards to float without touching. */
+  gap: calc(1.5rem + var(--float)) 1.5rem;
+  /* Total rise and fall of a floating card. */
+  --float: 14px;
 }
 
 /* A graphic with no neighbour takes the full row, at a size it can be read. */
@@ -602,11 +661,9 @@ body {
 }
 
 .result-card {
+  /* No frame of its own: the graphics are cut out and carry theirs. */
   display: block;
-  overflow: hidden;
-  border: 1px solid var(--line);
   border-radius: 1.4rem;
-  box-shadow: 0 30px 90px rgb(0 0 0 / 0.45), 0 0 70px rgb(139 93 255 / 0.18);
   will-change: transform, opacity;
 }
 
@@ -615,7 +672,7 @@ body {
   aspect-ratio: 3 / 2;
   place-content: center;
   gap: 0.5rem;
-  border-style: dashed;
+  border: 1px dashed var(--line);
   background: rgb(13 17 29 / 0.64);
   text-align: center;
 }
@@ -623,7 +680,38 @@ body {
 .result-card--empty span { font-family: Georgia, serif; font-size: 1.5rem; }
 .result-card--empty small { color: rgb(214 224 240 / 0.6); }
 
-.result-card img { display: block; width: 100%; height: auto; }
+.result-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* On the image, not the card: the scroll entrance moves the card. Drift and
+     tilt run on different clocks, so a card never repeats quite the same
+     path, and the negative delays start every card mid-float. */
+  animation:
+    resultFloat var(--rise, 5.2s) cubic-bezier(0.37, 0, 0.63, 1) var(--from, -1s) infinite alternate,
+    resultTilt var(--sway, 7.1s) cubic-bezier(0.37, 0, 0.63, 1) var(--from, -1s) infinite alternate;
+}
+
+/* No two share a duration, so they can never fall into step. */
+.results-grid > :nth-child(6n + 2) { --rise: 6.1s; --sway: 8.3s; --from: -4.4s; }
+.results-grid > :nth-child(6n + 3) { --rise: 5.6s; --sway: 6.7s; --from: -8.3s; }
+.results-grid > :nth-child(6n + 4) { --rise: 6.7s; --sway: 7.7s; --from: -2.9s; }
+.results-grid > :nth-child(6n + 5) { --rise: 4.9s; --sway: 8.9s; --from: -6.8s; }
+.results-grid > :nth-child(6n + 6) { --rise: 6.4s; --sway: 7.4s; --from: -10.6s; }
+
+@keyframes resultFloat {
+  from { translate: 0 calc(var(--float) / 2); }
+  to { translate: 0 calc(var(--float) / -2); }
+}
+
+@keyframes resultTilt {
+  from { rotate: -0.2deg; }
+  to { rotate: 0.2deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .result-card img { animation: none; }
+}
 
 .result-card:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
 
@@ -775,15 +863,10 @@ body {
 .portfolio-footer a { transition: color 180ms ease; }
 .portfolio-footer > div a:hover { color: white; }
 
-@keyframes visualDrift {
-  from { transform: scale(1.02) translate3d(-1%, -1%, 0); }
-  to { transform: scale(1.12) translate3d(1%, 1%, 0); }
-}
-
 @keyframes toolMarquee { to { transform: translateX(-50%); } }
 
 @media (max-width: 960px) {
-  .about-block { grid-template-columns: 1.2fr 0.8fr; }
+  .about-block { grid-template-columns: 1fr 1fr; }
   .stats-stack { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); border-left: 0; border-top: 1px solid rgb(255 255 255 / 0.1); }
   .stats-stack > div { padding-left: 1rem; border-bottom: 0; border-right: 1px solid rgb(255 255 255 / 0.08); }
   .process-line { grid-template-columns: repeat(6, 1fr); row-gap: 3rem; }
@@ -806,7 +889,8 @@ body {
   .about-visual { order: 2; width: min(90%, 24rem); margin-inline: auto; }
   .stats-stack { order: 3; grid-template-columns: repeat(2, 1fr); }
   .about-title { font-size: clamp(3.3rem, 16vw, 5.2rem); }
-  .results-grid { grid-template-columns: minmax(0, 1fr); }
+  /* Less travel: the cards are smaller here. */
+  .results-grid { grid-template-columns: minmax(0, 1fr); --float: 9px; }
   .projects-grid { display: flex; flex-direction: column; }
   .project-card { min-height: 27rem; }
   .process-line { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -1rem; padding: 0 1rem 1rem; }

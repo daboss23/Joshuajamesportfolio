@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSectionEffects } from "../lib/use-section-effects";
-import { PlayGlass } from "./PlayGlass";
+import { AdsManagerVideo } from "./AdsManagerVideo";
 import { SplitHeading } from "./SplitHeading";
 
 const PROJECTS = [
@@ -117,15 +117,7 @@ export function PortfolioSections() {
         </div>
 
         <div className="glass-panel about-visual reveal">
-          <div className="about-frame">
-            <img src="/thumbs/bird-hand.svg" alt="Abstract violet and amber motion artwork" loading="lazy" />
-            <a className="play-orb" href="#work" aria-label="Return to the showreel">
-              <PlayGlass />
-            </a>
-            <div className="visual-caption">
-              <span>Showreel ’26</span><span>01:14</span>
-            </div>
-          </div>
+          <AdsManagerVideo />
         </div>
 
         <div className="stats-stack reveal" aria-label="Experience statistics">

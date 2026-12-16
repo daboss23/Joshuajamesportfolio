@@ -13,9 +13,30 @@ export type Result = {
 export const RESULTS: Result[] = [
   {
     id: "physio-masterclass",
-    image: "/images/results/physio-masterclass.webp",
-    width: 1536,
-    height: 1024,
+    image: "/images/results/physio-campaign-results.webp",
+    width: 1671,
+    height: 941,
     alt: "Meta ad for a free stretching masterclass for physios, with its results: 151 leads at $8.03 per lead from $1,212.84 spent, and 49 purchases at $22.70 per purchase from $1,112.11 spent.",
+  },
+  {
+    id: "keto-bar",
+    image: "/images/results/keto-bar-campaign-results.webp",
+    width: 1536,
+    height: 900,
+    alt: "Meta ad for the ZoRaw chocolate keto protein bar, with its results: $18.80 ad spend, 5 purchases, $143.79 purchase value and a 7.65 return on ad spend.",
+  },
+  {
+    id: "styling-mentorship",
+    image: "/images/results/styling-mentorship-results.webp",
+    width: 1536,
+    height: 916,
+    alt: "Meta ad for Ivanna's fashion styling mentorship, with its results: $57.66 ad spend, 17 leads and a $3.39 cost per lead.",
+  },
+  {
+    id: "self-worth-masterclass",
+    image: "/images/results/self-worth-masterclass-results.webp",
+    width: 1152,
+    height: 778,
+    alt: "Meta ad for a free masterclass on self-worth and beauty, with results for four rows: 2 purchases at $69.80 each, $994.00 value, 7.12 return on ad spend; 4 at $44.45, $1,941.49, 10.92; 2 at $105.53, $994.00, 4.71; and 1 at $151.04, $497.00, 3.29.",
   },
 ];
