@@ -22,8 +22,8 @@ export const RESULTS: Result[] = [
     id: "keto-bar",
     image: "/images/results/keto-bar-campaign-results.webp",
     width: 1536,
-    height: 900,
-    alt: "Meta ad for the ZoRaw chocolate keto protein bar, with its results: $18.80 ad spend, 5 purchases, $143.79 purchase value and a 7.65 return on ad spend.",
+    height: 896,
+    alt: "Meta ad for the ZoRaw chocolate keto protein bar, with its results: $18.80 ad spend, 5 purchases, $143.79 purchase value, 9 subscriptions and $3.76 per purchase.",
   },
   {
     id: "styling-mentorship",
@@ -35,8 +35,8 @@ export const RESULTS: Result[] = [
   {
     id: "self-worth-masterclass",
     image: "/images/results/self-worth-masterclass-results.webp",
-    width: 1152,
-    height: 778,
-    alt: "Meta ad for a free masterclass on self-worth and beauty, with results for four rows: 2 purchases at $69.80 each, $994.00 value, 7.12 return on ad spend; 4 at $44.45, $1,941.49, 10.92; 2 at $105.53, $994.00, 4.71; and 1 at $151.04, $497.00, 3.29.",
+    width: 1713,
+    height: 918,
+    alt: "Meta ad for a free masterclass on self-worth and beauty, with the second of four rows highlighted: 2 purchases at $69.80 each, $994.00 value, 7.12 return on ad spend; 4 at $44.45, $1,941.49, 10.92; 2 at $105.53, $994.00, 4.71; and 1 at $151.04, $497.00, 3.29.",
   },
 ];
