@@ -715,44 +715,6 @@ body {
 
 .result-card:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
 
-/* work */
-
-.projects-grid {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  grid-auto-rows: clamp(22rem, 35vw, 34rem);
-  gap: 1rem;
-}
-
-.project-card {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: 1.5rem;
-  background: #0a0b10;
-  box-shadow: 0 22px 65px rgb(0 0 0 / 0.35);
-}
-
-.project-card:nth-child(3) { grid-column: 1; }
-.project-card:nth-child(4) { grid-column: 2; }
-
-.project-card img {
-  width: 100%; height: 100%;
-  object-fit: cover;
-  filter: saturate(0.8) brightness(0.8);
-  transform: scale(1.02);
-  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1), filter 500ms ease;
-}
-
-.project-card:hover img { transform: scale(1.1); filter: saturate(1.15) brightness(0.96); }
-.project-sheen { position: absolute; inset: 0; background: linear-gradient(160deg, rgb(112 223 255 / 0.12), transparent 32%, transparent 62%, rgb(7 7 14 / 0.92)); }
-.project-number { position: absolute; top: 1.25rem; left: 1.25rem; display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 50%; background: rgb(5 7 12 / 0.3); backdrop-filter: blur(14px); color: rgb(255 255 255 / 0.65); font-size: 0.62rem; }
-.project-meta { position: absolute; left: clamp(1.3rem, 3vw, 2.5rem); bottom: clamp(1.4rem, 3vw, 2.4rem); }
-.project-meta p { margin-bottom: 0.5rem; color: rgb(116 225 255 / 0.75); font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; }
-.project-meta h3 { font-family: Georgia, serif; font-size: clamp(1.8rem, 3.2vw, 3.5rem); font-weight: 400; }
-.project-open { position: absolute; right: 1.4rem; bottom: 1.4rem; display: grid; width: 3rem; height: 3rem; place-items: center; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 50%; background: rgb(255 255 255 / 0.09); backdrop-filter: blur(12px); transition: transform 250ms ease, background 250ms ease; }
-.project-card:hover .project-open { transform: rotate(45deg); background: rgb(104 213 255 / 0.2); }
-
 /* tools */
 
 .tools-section { padding-inline: 0; }
@@ -891,8 +853,6 @@ body {
   .about-title { font-size: clamp(3.3rem, 16vw, 5.2rem); }
   /* Less travel: the cards are smaller here. */
   .results-grid { grid-template-columns: minmax(0, 1fr); --float: 9px; }
-  .projects-grid { display: flex; flex-direction: column; }
-  .project-card { min-height: 27rem; }
   .process-line { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -1rem; padding: 0 1rem 1rem; }
   .process-line::-webkit-scrollbar { display: none; }
   .process-step { min-width: 72vw; scroll-snap-align: center; padding: 0 1rem; }
@@ -1053,20 +1013,6 @@ body {
 }
 
 .quote-card:hover::after { opacity: 0.95; }
-
-.project-number {
-  background: linear-gradient(135deg, rgb(85 230 255 / 0.28), rgb(243 84 207 / 0.24));
-  color: #fff;
-}
-
-.project-card { transition: box-shadow 400ms ease, border-color 400ms ease; }
-
-.project-card:hover {
-  border-color: rgb(243 84 207 / 0.4);
-  box-shadow: 0 30px 90px rgb(0 0 0 / 0.45), 0 0 70px rgb(139 93 255 / 0.18);
-}
-
-.project-meta p { color: transparent; background: var(--spectrum); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; animation: spectrumDrift 7s linear infinite; }
 
 /* Each glyph a step further along the spectrum, so the marquee carries colour
    through what was a monochrome band. */

@@ -2,13 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSectionEffects } from "../lib/use-section-effects";
 import { AdsManagerVideo } from "./AdsManagerVideo";
 import { SplitHeading } from "./SplitHeading";
-
-const PROJECTS = [
-  { title: "Crimson Aura", kind: "Motion / Colour", image: "/thumbs/crimson-aura.svg", className: "project-card--wide" },
-  { title: "Hue Flow", kind: "Campaign system", image: "/thumbs/hue-flow.svg", className: "" },
-  { title: "City Double", kind: "Edit / VFX", image: "/thumbs/city-double.svg", className: "" },
-  { title: "Deep Moon", kind: "Colour study", image: "/thumbs/deep-moon.svg", className: "project-card--wide" },
-] as const;
+import { SwitchCampaign } from "./VideoCampaign";
 
 const TOOLS = ["After Effects", "Premiere Pro", "DaVinci Resolve", "Blender", "Figma", "Photoshop"];
 
@@ -113,7 +107,7 @@ export function PortfolioSections() {
             cinematic stories built for the feed. Strategy, rhythm, colour and sound,
             considered as one connected system.
           </p>
-          <a className="text-link" href="#selected-work">Explore selected work <span>↗</span></a>
+          <a className="text-link" href="#selected-work">Explore video ads <span>↗</span></a>
         </div>
 
         <div className="glass-panel about-visual reveal">
@@ -130,21 +124,9 @@ export function PortfolioSections() {
         </div>
       </section>
 
-      <section id="selected-work" className="portfolio-section projects-section">
-        <SplitHeading eyebrow="Featured work">Selected motion projects</SplitHeading>
-        <div className="projects-grid">
-          {PROJECTS.map((project, index) => (
-            <a className={`project-card reveal ${project.className}`} href="#work" key={project.title} style={{ transitionDelay: `${index * 70}ms` }}>
-              <img src={project.image} alt="" loading="lazy" />
-              <div className="project-sheen" />
-              <div className="project-number">0{index + 1}</div>
-              <div className="project-meta">
-                <p>{project.kind}</p><h3>{project.title}</h3>
-              </div>
-              <span className="project-open">↗</span>
-            </a>
-          ))}
-        </div>
+      <section id="selected-work" className="portfolio-section video-campaigns">
+        <SplitHeading eyebrow="Video ads">Switch Nutrition</SplitHeading>
+        <SwitchCampaign />
       </section>
 
       <section className="portfolio-section tools-section" aria-label="Tools and skills">
@@ -240,7 +222,7 @@ export function PortfolioSections() {
         <div className="portfolio-footer">
           <a href="#top" className="footer-brand">Joshua James<span>Motion &amp; edit</span></a>
           <p>© {new Date().getFullYear()} Joshua James. All rights reserved.</p>
-          <div><a href="#selected-work">Work</a><a href="#about">About</a><a href="#results">Results</a><a href="#top">Back to top ↑</a></div>
+          <div><a href="#selected-work">Video ads</a><a href="#about">About</a><a href="#results">Results</a><a href="#top">Back to top ↑</a></div>
         </div>
       </footer>
     </div>
