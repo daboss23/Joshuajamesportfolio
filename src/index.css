@@ -31,58 +31,6 @@ body {
   overflow-x: clip;
 }
 
-/* ---------------------------------------------------------------- showcase */
-
-/*
- * Transparent, like every section on the page.
- *
- * The page is black, and the only thing painted behind the content is the
- * cursor trail. Sections that carry their own opaque fill would hide it, so
- * the black comes from the document background once and the sections let it
- * through.
- */
-.showcase {
-  position: relative;
-}
-
-/*
- * Deliberately no height. ScrollTrigger pins the child and inserts a spacer
- * sized to the pin's duration, and a fixed height here would cap that spacer
- * and let the next section start early — which is exactly what happened when
- * this carried `height: 190svh`. The scroll budget lives in the trigger's
- * `end`, and nowhere else.
- */
-.showcase__hero {
-  position: relative;
-  z-index: 1;
-}
-
-.showcase__pin {
-  height: 100svh;
-  /*
-   * Clips the rush-past. `.showcase__rush` scales to 1.9 on its way out, which
-   * on a narrow viewport pushes ~170px past the right edge and shows up as
-   * horizontal page scroll. This is the only ancestor that can contain it:
-   * once ScrollTrigger pins this node it is `position: fixed` and has escaped
-   * `.showcase__hero` entirely.
-   *
-   * `clip`, not `hidden` — a scroll container here is what pinning must not
-   * find between itself and the viewport.
-   */
-  overflow: clip;
-}
-
-/* The layer that actually moves. Separate from the pinned wrapper above so
-   ScrollTrigger's pin transform and this tween never share a node. */
-.showcase__rush {
-  position: relative;
-  height: 100%;
-  /* Slightly above centre: the corridor's vanishing point, so scaling up
-     drives the frames past the viewer rather than off the bottom. */
-  transform-origin: 50% 44%;
-  will-change: transform, opacity, filter;
-}
-
 /* --------------------------------------------------------------- arrival */
 
 /*
@@ -132,7 +80,7 @@ body {
  * viewport narrower than 16:9 crops the sides, which is the difference between
  * the name sitting in open frame and sitting across his chest.
  *
- * Only ever scaled *up* (the handover pushes it to 1.14), so no overscan is
+ * Only ever scaled *up* (the handover pushes it to 1.06), so no overscan is
  * needed to keep the edges outside the stage.
  */
 .arrival__video {
@@ -159,7 +107,7 @@ body {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgb(3 2 8 / 0.86) 0%, rgb(3 2 8 / 0.55) 34%, rgb(3 2 8 / 0) 62%),
+    linear-gradient(90deg, rgb(3 2 8 / 0.78) 0%, rgb(3 2 8 / 0.46) 34%, rgb(3 2 8 / 0) 62%),
     linear-gradient(to top, rgb(3 2 8 / 0.72), rgb(3 2 8 / 0) 42%);
 }
 
@@ -337,15 +285,7 @@ body {
 .portfolio-shell {
   --section-x: clamp(1.25rem, 5vw, 5rem);
   position: relative;
-  /* Above the corridor, so it rises over the receding frames rather than
-     appearing beneath them. */
   z-index: 3;
-  /*
-   * Claims back part of the screen ScrollTrigger reserves after the corridor's
-   * pin releases. Not all of it: a full screen would slide the about card over
-   * the corridor before it has rushed past.
-   */
-  margin-top: -55svh;
   overflow: clip;
   border-top: 0;
   background:
@@ -471,16 +411,6 @@ body {
 
 /* about */
 
-.about-block {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 1.02fr) minmax(150px, 0.34fr);
-  align-items: center;
-  gap: clamp(2rem, 3.6vw, 4rem);
-  min-height: 82svh;
-  padding-top: clamp(7rem, 11vw, 11rem);
-  padding-bottom: clamp(5rem, 9vw, 9rem);
-}
-
 .about-title {
   margin-bottom: 1.8rem;
   font-family: Georgia, "Times New Roman", serif;
@@ -522,10 +452,7 @@ body {
 .about-visual {
   padding: 0.7rem;
   border-radius: 2rem;
-  transform: rotate(2.5deg);
 }
-
-.about-visual.is-visible { transform: rotate(2.5deg) translateY(0); }
 
 .about-frame {
   position: relative;
@@ -625,10 +552,11 @@ body {
   text-transform: uppercase;
 }
 
-.stats-stack { border-left: 1px solid rgb(255 255 255 / 0.12); }
-.stats-stack > div { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.2rem 0 1.2rem 1.7rem; border-bottom: 1px solid rgb(255 255 255 / 0.08); }
+.stats-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stats-stack > div { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.5rem 1rem; border-left: 1px solid var(--line); }
+.stats-stack > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
 .stats-stack strong { font-family: Georgia, serif; color: rgb(218 235 255 / 0.95); font-size: clamp(1.7rem, 2.6vw, 2.8rem); font-weight: 400; }
-.stats-stack span { color: rgb(186 198 217 / 0.45); font-size: 0.6rem; letter-spacing: 0.13em; text-transform: uppercase; }
+.stats-stack span { color: rgb(186 198 217 / 0.78); font-size: 0.6rem; letter-spacing: 0.13em; text-transform: uppercase; }
 
 /* results */
 
@@ -639,7 +567,7 @@ body {
   /* Cancels the screen ScrollTrigger reserves after the arrival's pin
      releases, so the heading climbs into frame as that scene fades. */
   margin-top: -100svh;
-  padding-bottom: clamp(5rem, 9vw, 9rem);
+  padding-bottom: 1.5rem;
 }
 
 .results-grid {
@@ -666,19 +594,6 @@ body {
   border-radius: 1.4rem;
   will-change: transform, opacity;
 }
-
-.result-card--empty {
-  display: grid;
-  aspect-ratio: 3 / 2;
-  place-content: center;
-  gap: 0.5rem;
-  border: 1px dashed var(--line);
-  background: rgb(13 17 29 / 0.64);
-  text-align: center;
-}
-
-.result-card--empty span { font-family: Georgia, serif; font-size: 1.5rem; }
-.result-card--empty small { color: rgb(214 224 240 / 0.6); }
 
 .result-card img {
   display: block;
@@ -715,47 +630,8 @@ body {
 
 .result-card:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
 
-/* work */
-
-.projects-grid {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  grid-auto-rows: clamp(22rem, 35vw, 34rem);
-  gap: 1rem;
-}
-
-.project-card {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: 1.5rem;
-  background: #0a0b10;
-  box-shadow: 0 22px 65px rgb(0 0 0 / 0.35);
-}
-
-.project-card:nth-child(3) { grid-column: 1; }
-.project-card:nth-child(4) { grid-column: 2; }
-
-.project-card img {
-  width: 100%; height: 100%;
-  object-fit: cover;
-  filter: saturate(0.8) brightness(0.8);
-  transform: scale(1.02);
-  transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1), filter 500ms ease;
-}
-
-.project-card:hover img { transform: scale(1.1); filter: saturate(1.15) brightness(0.96); }
-.project-sheen { position: absolute; inset: 0; background: linear-gradient(160deg, rgb(112 223 255 / 0.12), transparent 32%, transparent 62%, rgb(7 7 14 / 0.92)); }
-.project-number { position: absolute; top: 1.25rem; left: 1.25rem; display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 50%; background: rgb(5 7 12 / 0.3); backdrop-filter: blur(14px); color: rgb(255 255 255 / 0.65); font-size: 0.62rem; }
-.project-meta { position: absolute; left: clamp(1.3rem, 3vw, 2.5rem); bottom: clamp(1.4rem, 3vw, 2.4rem); }
-.project-meta p { margin-bottom: 0.5rem; color: rgb(116 225 255 / 0.75); font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; }
-.project-meta h3 { font-family: Georgia, serif; font-size: clamp(1.8rem, 3.2vw, 3.5rem); font-weight: 400; }
-.project-open { position: absolute; right: 1.4rem; bottom: 1.4rem; display: grid; width: 3rem; height: 3rem; place-items: center; border: 1px solid rgb(255 255 255 / 0.2); border-radius: 50%; background: rgb(255 255 255 / 0.09); backdrop-filter: blur(12px); transition: transform 250ms ease, background 250ms ease; }
-.project-card:hover .project-open { transform: rotate(45deg); background: rgb(104 213 255 / 0.2); }
-
 /* tools */
 
-.tools-section { padding-inline: 0; }
 .tools-marquee { overflow: hidden; border-width: 1px 0; }
 .tools-track { display: flex; width: max-content; animation: toolMarquee 24s linear infinite; }
 .tool-item { display: flex; min-width: 13.5rem; align-items: center; gap: 0.85rem; padding: 1.3rem 2rem; border-right: 1px solid rgb(255 255 255 / 0.09); color: rgb(221 230 243 / 0.68); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -859,16 +735,13 @@ body {
 .portfolio-footer { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2rem; padding: 2rem clamp(1.4rem, 4vw, 4rem); color: rgb(200 190 205 / 0.35); font-size: 0.59rem; letter-spacing: 0.06em; }
 .footer-brand { display: flex; width: fit-content; flex-direction: column; color: rgb(238 243 251 / 0.75); font-family: Georgia, serif; font-size: 1.1rem; letter-spacing: 0.03em; }
 .footer-brand span { margin-top: 0.25rem; color: rgb(200 212 229 / 0.35); font-family: var(--font-sans); font-size: 0.5rem; letter-spacing: 0.2em; text-transform: uppercase; }
-.portfolio-footer > div { display: flex; justify-content: flex-end; gap: 1.5rem; }
+.portfolio-footer > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 1rem 1.25rem; }
 .portfolio-footer a { transition: color 180ms ease; }
 .portfolio-footer > div a:hover { color: white; }
 
 @keyframes toolMarquee { to { transform: translateX(-50%); } }
 
 @media (max-width: 960px) {
-  .about-block { grid-template-columns: 1fr 1fr; }
-  .stats-stack { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); border-left: 0; border-top: 1px solid rgb(255 255 255 / 0.1); }
-  .stats-stack > div { padding-left: 1rem; border-bottom: 0; border-right: 1px solid rgb(255 255 255 / 0.08); }
   .process-line { grid-template-columns: repeat(6, 1fr); row-gap: 3rem; }
   .process-line::before { display: none; }
   .process-step { grid-column: span 2; }
@@ -884,15 +757,9 @@ body {
   .portfolio-shell,
   .results-scene { --section-x: 1rem; }
   .portfolio-section { padding-top: 6.5rem; }
-  .about-block { display: flex; min-height: auto; flex-direction: column; align-items: stretch; }
-  .about-copy { order: 1; }
-  .about-visual { order: 2; width: min(90%, 24rem); margin-inline: auto; }
-  .stats-stack { order: 3; grid-template-columns: repeat(2, 1fr); }
-  .about-title { font-size: clamp(3.3rem, 16vw, 5.2rem); }
+  .about-title { font-size: clamp(2.5rem, 14vw, 5.2rem); }
   /* Less travel: the cards are smaller here. */
   .results-grid { grid-template-columns: minmax(0, 1fr); --float: 9px; }
-  .projects-grid { display: flex; flex-direction: column; }
-  .project-card { min-height: 27rem; }
   .process-line { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -1rem; padding: 0 1rem 1rem; }
   .process-line::-webkit-scrollbar { display: none; }
   .process-step { min-width: 72vw; scroll-snap-align: center; padding: 0 1rem; }
@@ -904,7 +771,7 @@ body {
   .contact-form label { grid-column: 1; }
   .contact-visual { min-height: 24rem; }
   .portfolio-footer { display: flex; flex-direction: column; align-items: flex-start; }
-  .portfolio-footer > div { order: 2; }
+  .portfolio-footer > div { order: 2; justify-content: flex-start; }
   .portfolio-footer > p { order: 3; }
 }
 
@@ -1054,20 +921,6 @@ body {
 
 .quote-card:hover::after { opacity: 0.95; }
 
-.project-number {
-  background: linear-gradient(135deg, rgb(85 230 255 / 0.28), rgb(243 84 207 / 0.24));
-  color: #fff;
-}
-
-.project-card { transition: box-shadow 400ms ease, border-color 400ms ease; }
-
-.project-card:hover {
-  border-color: rgb(243 84 207 / 0.4);
-  box-shadow: 0 30px 90px rgb(0 0 0 / 0.45), 0 0 70px rgb(139 93 255 / 0.18);
-}
-
-.project-meta p { color: transparent; background: var(--spectrum); background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; animation: spectrumDrift 7s linear infinite; }
-
 /* Each glyph a step further along the spectrum, so the marquee carries colour
    through what was a monochrome band. */
 .tool-glyph { transition: transform 300ms ease, box-shadow 300ms ease; }
@@ -1142,30 +995,11 @@ body {
    full-screen blended canvas is expensive to composite for no payoff. */
 @media (hover: none), (pointer: coarse) {
   .tubes-cursor { display: none; }
-  /* The trail is not there to recolour, so the invitation to click would be
-     pointing at nothing. */
-  .cursor-hint { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /*
-   * No ScrollTrigger is created under reduced motion (every scene bails
-   * early), so nothing pins and the sections are already one screen each. All
-   * that is left is to stop the corridor reserving scroll it no longer
-   * animates across.
-   */
-  .showcase__hero {
-    height: 100svh;
-  }
-
-  /*
-   * Same reasoning, one step further. Every negative `margin-top` below the
-   * arrival cancels a pin-spacer that only exists while something is pinned;
-   * with no pins there is nothing to cancel, and the margins pull each scene
-   * up over the one before it.
-   */
-  .results-scene,
-  .portfolio-shell {
+  /* Without the intro pin there is no spacer to cancel. */
+  .results-scene {
     margin-top: 0;
   }
 

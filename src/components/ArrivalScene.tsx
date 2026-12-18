@@ -1,3 +1,4 @@
+import { arrivalFrames } from "../lib/arrival-frames";
 import { useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -24,11 +25,8 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
  * mount: ScrollTrigger re-reads `from` values on every refresh, and a fresh
  * random layout on a resize mid-scene is a visible jump.
  *
- * The video is not played. Its playhead is scrubbed off the pinned timeline,
- * so the whole clip is under the wheel — hence the all-intra encode of the
- * asset (`-g 1`): every frame is a keyframe, so a seek to an arbitrary time is
- * a decode of one frame rather than a decode of everything since the last one.
- * A normal-GOP encode of this clip stutters visibly under the same scrub.
+ * Desktop scroll samples a bounded window of decoded frames. The all-intra
+ * video remains the fallback when bitmap decoding isn't available.
  */
 
 const FIRST = "JOSHUA";
@@ -51,8 +49,7 @@ const PLAY_SRC_WEBM = "/videos/identity-arrival-lite.webm";
 const POSTER_START = "/images/identity-arrival-first.jpg";
 const POSTER_END = "/images/identity-arrival-poster.jpg";
 
-/** Fallback until `loadedmetadata` lands; the encoded clip is 5.06s. */
-const CLIP_SECONDS = 5.06;
+
 
 type Scatter = {
   /** Start offset as a fraction of the viewport, negative x = off to the left. */
@@ -138,13 +135,7 @@ function pickMode(): "scrub" | "play" | "still" {
 export function ArrivalScene() {
   const root = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  /**
-   * The playhead the scroll position asks for, written every tick and applied
-   * by the ticker below. Seeking is asynchronous: assigning `currentTime`
-   * while a seek is still in flight throws the earlier one away, so the tween
-   * posts its target here and the applier spends it when the element is ready.
-   */
-  const wanted = useRef<number | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [mode] = useState(pickMode);
 
@@ -164,65 +155,49 @@ export function ArrivalScene() {
       }
 
       const video = videoRef.current;
-      const teardown: (() => void)[] = [];
+      const seek = { progress: 0 };
+      let renderer: ReturnType<typeof arrivalFrames> = null;
+      let usingVideo = false;
 
-      if (video) {
-        // This is the opening frame of the page, so the clip is fetched at once.
-        video.src = pickSource(video, mode);
+      // Fallback seeks use the latest position, including when metadata arrives
+      // late. A completed seek immediately frees the decoder for the next one.
+      const syncVideo = () => {
+        if (!video || video.seeking || !Number.isFinite(video.duration)) return;
+        const time = seek.progress * Math.max(0, video.duration - 1 / 24);
+        if (Math.abs(video.currentTime - time) >= 1 / 48) video.currentTime = time;
+      };
+
+      const startVideo = () => {
+        if (!video || usingVideo) return;
+        usingVideo = true;
+        if (mode === "scrub") {
+          video.addEventListener("loadedmetadata", syncVideo);
+          video.addEventListener("seeked", syncVideo);
+        }
         video.preload = "auto";
-        video.load();
-
-        /* Touch: the clip is played once and left on its last frame. The name
-           still rides the scroll. */
+        video.src = pickSource(video, mode);
         if (mode === "play") void video.play().catch(() => {});
-      }
+      };
 
-      if (video && mode === "scrub") {
-        video.pause();
-
-        /**
-         * One write per frame at most, and only when the element can take it.
-         * `readyState >= 1` means the seekable range exists; skipping a target
-         * inside half a frame of where the playhead already is keeps a slow
-         * settle from queueing dozens of seeks that resolve to one frame.
-         */
-        const applySeek = () => {
-          const target = wanted.current;
-          if (target === null || video.seeking || video.readyState < 1) return;
-          if (Math.abs(video.currentTime - target) < 1 / 48) return;
-          video.currentTime = target;
-        };
-
-        gsap.ticker.add(applySeek);
-        // The clip's real duration decides the scrub tween's end value, and
-        // metadata usually lands after the timeline is built.
-        video.addEventListener("loadedmetadata", () => ScrollTrigger.refresh(), { once: true });
-
-        // useGSAP reverts everything GSAP created in this scope; the ticker
-        // callback is not one of those, so it is handed back as cleanup.
-        teardown.push(() => gsap.ticker.remove(applySeek));
-      }
-
-      const seek = { t: 0 };
+      const canvas = canvasRef.current;
+      if (mode === "scrub" && canvas) renderer = arrivalFrames(canvas, startVideo);
+      if (!renderer) startVideo();
 
       const tl = gsap.timeline({
         defaults: { ease: "power3.out" },
         scrollTrigger: {
           trigger: stage,
           start: "top top",
-          /*
-           * ~2 screens of wheel for 5 seconds of footage plus the landing.
-           * Longer than this and the walk-up stops reading as a walk; shorter
-           * and the letters have nowhere to travel. On touch the clip plays at
-           * its own rate rather than under the thumb, so the scene only has to
-           * last as long as the name takes to assemble.
-           */
-          end: mode === "scrub" ? "+=280%" : "+=220%",
-          // Pin the frame, animate its contents. ScrollTrigger owns the
-          // transform on whatever it pins — see the note in ScrollShowcase.
+          // Spread the walk-up over about 2.15 screens (3.2 of 7.6 timeline units).
+          // Touch plays the clip independently, so only the reveal needs scroll.
+          end: mode === "scrub" ? "+=510%" : "+=300%",
+          // Pin the frame and animate its contents so ScrollTrigger owns the pin transform.
           pin: ".arrival__stage",
           pinSpacing: true,
-          scrub: 0.6,
+          scrub: mode === "scrub" ? 0.85 : 0.6,
+          onScrubComplete: () => renderer?.seek(seek.progress, true),
+          onLeave: () => renderer?.setActive(false),
+          onEnterBack: () => renderer?.setActive(true),
           anticipatePin: 1,
           // First pinned scene on the page, so it is measured before the
           // sections below it.
@@ -242,18 +217,15 @@ export function ArrivalScene() {
       tl.to(".arrival__cue", { opacity: 0, duration: 0.4, ease: "none" }, 0.05);
 
       if (mode === "scrub") {
-        tl.to(
-          seek,
-          {
-            t: () => videoRef.current?.duration || CLIP_SECONDS,
-            duration: 3.2,
-            ease: "none",
-            onUpdate: () => {
-              wanted.current = seek.t;
-            },
+        tl.fromTo(seek, { progress: 0 }, {
+          progress: 1,
+          duration: 3.2,
+          ease: "none",
+          onUpdate: () => {
+            if (usingVideo) syncVideo();
+            else renderer?.seek(seek.progress);
           },
-          0,
-        );
+        }, 0);
       }
 
       /* --------------------------------------------------------- the name --
@@ -274,7 +246,7 @@ export function ArrivalScene() {
          */
         .fromTo(
           ".arrival__line",
-          { filter: "blur(18px)" },
+          { filter: "blur(10px)" },
           { filter: "blur(0px)", duration: 1.5, ease: "power2.out", stagger: 0.12 },
           1.0,
         )
@@ -373,7 +345,7 @@ export function ArrivalScene() {
           { y: -22, opacity: 0, duration: 0.75, ease: "power2.in" },
           "out",
         )
-        .to(".arrival__video", { scale: 1.14, duration: 1.05, ease: "power2.in" }, "out")
+        .to(".arrival__video", { scale: 1.06, duration: 1.05, ease: "power2.in" }, "out")
         /*
          * Eased, not linear. The portfolio is fully painted underneath by
          * now, so a linear fade spends its whole length with two compositions
@@ -392,7 +364,16 @@ export function ArrivalScene() {
         .set(stage, { pointerEvents: "none" }, "out+=1.5")
         .to({}, { duration: 1.1 });
 
-      return () => teardown.forEach((fn) => fn());
+      return () => {
+        renderer?.dispose();
+        video?.removeEventListener("loadedmetadata", syncVideo);
+        video?.removeEventListener("seeked", syncVideo);
+        if (video && usingVideo) {
+          video.pause();
+          video.removeAttribute("src");
+          video.load();
+        }
+      };
     },
     { scope: root, dependencies: [mode] },
   );
@@ -420,6 +401,10 @@ export function ArrivalScene() {
             />
           )}
 
+          {mode === "scrub" && (
+            <canvas ref={canvasRef} className="arrival__video" width={1280} height={720} hidden aria-hidden="true" />
+          )}
+
           <div className="arrival__scrim" aria-hidden="true" />
 
           {/*
@@ -434,11 +419,11 @@ export function ArrivalScene() {
           <div className="arrival__nameblock">
             <p className="arrival__eyebrow">{EYEBROW}</p>
 
-            <h2 id="arrival-title" className="arrival__name" aria-label="Joshua James">
+            <h1 id="arrival-title" className="arrival__name" aria-label="Joshua James">
               <Letters text={FIRST} className="arrival__line arrival__line--first" />
               <Letters text={LAST} className="arrival__line arrival__line--last" />
               <span className="arrival__sheen" aria-hidden="true" />
-            </h2>
+            </h1>
 
             <p className="arrival__kicker">{KICKER}</p>
             <p className="arrival__blurb">{BLURB}</p>

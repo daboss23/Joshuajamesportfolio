@@ -8,73 +8,70 @@ type Props = {
 };
 
 export function ReelLightbox({ reel, onClose, onStep }: Props) {
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
 
+  const open = reel !== null;
   useEffect(() => {
-    if (!reel) return;
+    const modal = dialog.current;
+    if (!modal) return;
+    modal.showModal();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
       if (e.key === "ArrowRight") onStep(1);
       if (e.key === "ArrowLeft") onStep(-1);
     };
     document.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
+      modal.close();
       document.body.style.overflow = prevOverflow;
     };
-  }, [reel, onClose, onStep]);
+  }, [open, onStep]);
 
   if (!reel) return null;
 
+  // Reserve space above and below the film for the title and navigation.
+  const square = reel.aspectRatio === "1:1";
+  const playerWidth = square
+    ? "w-[min(100%,760px,calc(100dvh-9rem))]"
+    : "w-[min(100%,420px,calc((100dvh-9rem)*9/16))]";
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialog}
       aria-label={reel.title}
-      // Above the cursor trail and every piece of fixed chrome: a player that
-      // has rainbow tubes crawling across it is not a player.
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md"
-      onClick={onClose}
+      className="fixed inset-0 m-auto h-dvh max-h-none w-full max-w-none bg-transparent p-3 text-chalk backdrop:bg-black/85 backdrop:backdrop-blur-md open:grid open:place-items-center"
+      onCancel={onClose}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      data-lenis-prevent
     >
-      <div
-        className="relative flex w-full max-w-[380px] flex-col gap-4"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl bg-black shadow-2xl">
+      <div className={`flex flex-col gap-3 ${playerWidth}`}>
+        <div className="flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-base font-medium">{reel.client ?? reel.title}</p>
+          <NavButton label="Close" onClick={onClose}>✕</NavButton>
+        </div>
+        <div className={`relative w-full overflow-hidden rounded-2xl bg-black shadow-2xl ${square ? "aspect-square" : "aspect-[9/16]"}`}>
           {reel.videoSrc ? (
             <video
               key={reel.id}
+              aria-label={reel.title}
               src={reel.videoSrc}
               poster={reel.poster}
               controls
               autoPlay
               playsInline
               loop
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain"
             />
           ) : reel.driveId ? (
-            /*
-              Drive's chrome, pushed out of frame rather than painted over.
-
-              The player is cross-origin, so its "open in new window" button
-              cannot be hidden from here — but it is pinned to the top right of
-              the *iframe*, while the clip itself is centred inside it. So the
-              iframe is run far wider than the frame and centred: the reel is
-              still height-fitted and dead centre, and the chrome now sits out
-              in the pillarbox either side, which this container clips off. A
-              patch over the corner was the earlier attempt and showed as a
-              black square whenever the frame under it was not black.
-            */
             <iframe
               key={reel.id}
               src={`https://drive.google.com/file/d/${reel.driveId}/preview?autoplay=1`}
               title={reel.title}
               allow="autoplay; encrypted-media; fullscreen"
               allowFullScreen
-              className="absolute left-1/2 top-0 h-full w-[230%] -translate-x-1/2 border-0"
+              className="size-full border-0"
             />
           ) : (
             <div className="grid h-full place-items-center p-6 text-center text-sm text-mute">
@@ -84,33 +81,17 @@ export function ReelLightbox({ reel, onClose, onStep }: Props) {
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <p className="truncate text-base font-medium text-chalk">{reel.title}</p>
-            {reel.client && <p className="text-xs text-mute">{reel.client}</p>}
-          </div>
+        <div className="flex items-center justify-between gap-2">
+          <NavButton label="Previous reel" onClick={() => onStep(-1)}>←</NavButton>
+          {reel.driveId && (
+            <a href={`https://drive.google.com/file/d/${reel.driveId}/view`} target="_blank" rel="noreferrer" className="text-xs text-cyan-200 hover:underline">
+              Open in Drive ↗
+            </a>
+          )}
+          <NavButton label="Next reel" onClick={() => onStep(1)}>→</NavButton>
         </div>
-
-        <div className="flex justify-center gap-3">
-          <NavButton label="Previous reel" onClick={() => onStep(-1)}>
-            ←
-          </NavButton>
-          <NavButton label="Next reel" onClick={() => onStep(1)}>
-            →
-          </NavButton>
-        </div>
-
-        <button
-          ref={closeRef}
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="absolute -top-2 right-0 grid h-10 w-10 -translate-y-full place-items-center rounded-full bg-white/10 text-lg text-chalk transition-colors hover:bg-white/20"
-        >
-          ✕
-        </button>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -128,7 +109,7 @@ function NavButton({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid h-10 w-10 place-items-center rounded-full border border-white/15 text-chalk transition-colors hover:bg-white/10"
+      className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full border border-white/15 text-chalk transition-colors hover:bg-white/10"
     >
       {children}
     </button>

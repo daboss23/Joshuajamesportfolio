@@ -6,3 +6,7 @@ dist
 # Python bytecode from vendored skill scripts
 __pycache__/
 *.pyc
+
+.env*
+!.env.example
+.dev.vars*

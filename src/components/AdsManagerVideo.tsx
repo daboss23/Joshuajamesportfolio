@@ -7,7 +7,7 @@ const POSTER = "/thumbs/ads-manager-walkthrough.jpg";
 const LABEL = "Screen recording of Meta Ads Manager, moving through ad sets and their results";
 
 /**
- * The Ads Manager screen recording in the about section.
+ * The Ads Manager screen recording below the campaign examples.
  *
  * Nothing downloads until it is played. From there it has the browser's own
  * controls, apart from full screen: the table text is too small to read in the
@@ -89,7 +89,7 @@ export function AdsManagerVideo() {
             <PlayGlass />
           </button>
           <div className="visual-caption">
-            <span>Inside Ads Manager</span><span>01:29</span>
+            <span>Campaign walkthrough</span><span>01:29</span>
           </div>
         </>
       )}

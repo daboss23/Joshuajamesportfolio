@@ -9,13 +9,6 @@ import { SplitHeading } from "./SplitHeading";
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /**
- * Empty spots shown until there are this many graphics. Local preview only, so
- * an unfinished slot can never reach the published site.
- */
-const SLOTS = 6;
-const EMPTY = import.meta.env.DEV ? Math.max(0, SLOTS - RESULTS.length) : 0;
-
-/**
  * The campaign results the arrival dissolves onto.
  *
  * Each graphic's entrance is tied to the wheel rather than fired once: it
@@ -45,7 +38,7 @@ export function ResultsScene() {
               start: "top 98%",
               end: "top 40%",
               scrub: 1,
-              // Between the pinned arrival above (2) and corridor below (0).
+              // Measure after the pinned arrival.
               refreshPriority: 1,
             },
           },
@@ -58,7 +51,7 @@ export function ResultsScene() {
   return (
     <section ref={root} id="results" className="results-scene">
       <div className="portfolio-section">
-        <SplitHeading eyebrow="What I do">Meta ads and results</SplitHeading>
+        <SplitHeading eyebrow="Meta campaigns">Image ads and results</SplitHeading>
         <div className="results-grid">
           {RESULTS.map((result) => (
             <div key={result.id}>
@@ -66,14 +59,6 @@ export function ResultsScene() {
               <a className="result-card" href={result.image} target="_blank" rel="noreferrer">
                 <img src={result.image} width={result.width} height={result.height} alt={result.alt} />
               </a>
-            </div>
-          ))}
-          {Array.from({ length: EMPTY }, (_, i) => (
-            <div key={`empty-${i}`}>
-              <div className="result-card result-card--empty">
-                <span>Ad result {RESULTS.length + i + 1}</span>
-                <small>Your image goes here</small>
-              </div>
             </div>
           ))}
         </div>
