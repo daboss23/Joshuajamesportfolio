@@ -2,11 +2,12 @@ export type Reel = {
   /** Stable id, used for deep links and React keys. */
   id: string;
   title: string;
-  /** Vertical 9:16 cover frame. */
+  /** Poster frame for both the preview and native player. */
   poster: string;
   alt: string;
   /** A self-hosted mp4/webm takes priority when supplied. */
   videoSrc?: string;
+  aspectRatio?: "1:1" | "9:16";
   /** Public Google Drive file used until a self-hosted export is available. */
   driveId?: string;
   /** Local cover used if Drive cannot return a generated thumbnail. */
@@ -17,7 +18,6 @@ export type Reel = {
 
 const DRIVE = {
   cerebroflex: "1aukdeAF3Y6ppnunhICdtd2ksqi179Q-s",
-  cosmicClean9000: "1jopum_f0cbbBadcZV9n6rw9R91nUiy-q",
   enclothedCognition: "1cFY6VcYW3BJwunxZX24yHIUQLK4_LJQH",
   spirituality: "1Yeou9hWmIonxugJzRet3IzDznQaB6TBe",
   project369: "1VfEQNMITdLQnBJn6hwXgwSKSfltVdxBy",
@@ -46,10 +46,10 @@ export const REELS: Reel[] = [
   {
     id: "cosmic-clean-9000",
     title: "Cosmic Clean 9000",
-    poster: cover(DRIVE.cosmicClean9000),
-    posterFallback: "/thumbs/hue-flow.svg",
-    alt: "Cover frame from Cosmic Clean 9000",
-    driveId: DRIVE.cosmicClean9000,
+    poster: "/thumbs/cosmic-clean-9000.jpg",
+    alt: "Cosmic Clean 9000 toothbrush surrounded by glowing crystals",
+    videoSrc: "/videos/cosmic-clean-9000.mp4",
+    aspectRatio: "1:1",
     client: "Cosmic Clean 9000",
     tags: ["Video Ad", "Social"],
   },

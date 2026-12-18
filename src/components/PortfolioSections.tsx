@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSectionEffects } from "../lib/use-section-effects";
 import { AdsManagerVideo } from "./AdsManagerVideo";
 import { SplitHeading } from "./SplitHeading";
-import { SwitchCampaign } from "./VideoCampaign";
+import { CampaignClips } from "./CampaignClips";
+import { FloatTherapyCampaign, SwitchCampaign } from "./VideoCampaign";
 
 const TOOLS = ["After Effects", "Premiere Pro", "DaVinci Resolve", "Blender", "Figma", "Photoshop"];
 
@@ -83,6 +84,14 @@ export function PortfolioSections() {
   const rootRef = useRef<HTMLDivElement>(null);
   useSectionEffects(rootRef);
 
+  // Drive playback happens inside an iframe, so also pause native players
+  // explicitly when a campaign clip opens.
+  const pauseOtherVideos = (current?: EventTarget) => {
+    rootRef.current?.querySelectorAll("video").forEach((video) => {
+      if (video !== current && !video.paused) video.pause();
+    });
+  };
+
   const sendMessage = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -94,65 +103,79 @@ export function PortfolioSections() {
   };
 
   return (
-    <div ref={rootRef} className="portfolio-shell">
+    <div ref={rootRef} className="portfolio-shell" onPlayCapture={(event) => pauseOtherVideos(event.target)}>
       <div className="ambient-orb ambient-orb--one" aria-hidden="true" />
       <div className="ambient-orb ambient-orb--two" aria-hidden="true" />
 
-      <section id="about" className="portfolio-section about-block">
-        <div className="about-copy reveal">
-          <p className="section-kicker section-kicker--left"><span />Inside the edit</p>
-          <h2 className="about-title">Cutting feeling<br />into <em>motion.</em></h2>
-          <p className="body-copy">
-            I’m Joshua — an editor and motion designer turning raw ideas into sharp,
-            cinematic stories built for the feed. Strategy, rhythm, colour and sound,
-            considered as one connected system.
-          </p>
-          <a className="text-link" href="#selected-work">Explore video ads <span>↗</span></a>
+      <section id="selected-work" className="portfolio-section" aria-label="Video ads and results">
+        <SplitHeading eyebrow="Meta campaigns">Video ads and results</SplitHeading>
+        <div className="grid gap-12 md:gap-16">
+          <SwitchCampaign />
+          <FloatTherapyCampaign />
         </div>
+        <CampaignClips onOpen={pauseOtherVideos} />
+      </section>
 
-        <div className="glass-panel about-visual reveal">
+      <section id="ads-manager" className="portfolio-section grid items-center gap-10 md:grid-cols-2 md:gap-[6vw]" aria-labelledby="manager-title">
+        <div className="reveal">
+          <p className="section-kicker section-kicker--left"><span />Campaign walkthrough</p>
+          <h2 id="manager-title" className="about-title">Inside Meta<br /><em>Ads Manager</em></h2>
+          <p className="body-copy">
+            See how I compare spend, purchases and return on ad spend across ad sets.
+            Open the recording full screen for a closer look.
+          </p>
+        </div>
+        <div className="glass-panel about-visual reveal mx-auto w-full max-w-lg">
           <AdsManagerVideo />
         </div>
-
-        <div className="stats-stack reveal" aria-label="Experience statistics">
-          {STATS.map((stat) => (
-            <div key={stat.label}>
-              <CountUp value={stat.value} suffix={stat.suffix} />
-              <span>{stat.label}</span>
-            </div>
-          ))}
-        </div>
       </section>
 
-      <section id="selected-work" className="portfolio-section video-campaigns">
-        <SplitHeading eyebrow="Video ads">Switch Nutrition</SplitHeading>
-        <SwitchCampaign />
-      </section>
+      <section id="about" className="portfolio-section" aria-labelledby="about-title">
+        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-[6vw]">
+          <div className="reveal">
+            <p className="section-kicker section-kicker--left"><span />About me</p>
+            <h2 id="about-title" className="about-title">I’m <em>Joshua.</em></h2>
+            <p className="body-copy">
+              I’m a Sydney-based editor and motion designer. I make image and video ads for Meta,
+              then use campaign results to decide what to test in the next edit.
+            </p>
+            <a className="text-link" href="#contact">Let’s work together <span>↗</span></a>
+          </div>
 
-      <section className="portfolio-section tools-section" aria-label="Tools and skills">
-        <p className="section-kicker reveal"><span />Tools &amp; skills<span /></p>
-        <div className="glass-panel tools-marquee reveal">
-          <div className="tools-track">
-            {[...TOOLS, ...TOOLS].map((tool, index) => (
-              <div className="tool-item" key={`${tool}-${index}`}>
-                <span className="tool-glyph">{tool.slice(0, 2)}</span><span>{tool}</span>
+          <div className="stats-stack reveal" aria-label="Experience statistics">
+            {STATS.map((stat) => (
+              <div key={stat.label}>
+                <CountUp value={stat.value} suffix={stat.suffix} />
+                <span>{stat.label}</span>
               </div>
             ))}
           </div>
         </div>
-      </section>
 
-      <section id="process" className="portfolio-section process-section">
-        <SplitHeading eyebrow="My process">From idea to impact</SplitHeading>
-        <div className="process-line reveal">
-          {PROCESS.map(([number, title, copy]) => (
-            <article className="process-step" key={title}>
-              <div className="process-dot"><span>{number}</span></div>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </article>
-          ))}
-        </div>
+        <details id="process" className="group mt-12 border-y border-white/15">
+          <summary className="flex cursor-pointer items-center justify-between py-5 text-sm tracking-wide text-white/80">
+            My process and tools
+            <span className="text-2xl text-cyan-300 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+          </summary>
+          <div className="process-line my-8">
+            {PROCESS.map(([number, title, copy]) => (
+              <article className="process-step" key={title}>
+                <div className="process-dot"><span>{number}</span></div>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </article>
+            ))}
+          </div>
+          <div className="glass-panel tools-marquee">
+            <div className="tools-track">
+              {[...TOOLS, ...TOOLS].map((tool, index) => (
+                <div className="tool-item" key={index} aria-hidden={index >= TOOLS.length}>
+                  <span className="tool-glyph">{tool.slice(0, 2)}</span><span>{tool}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </details>
       </section>
 
       <section className="portfolio-section testimonial-section">
@@ -222,7 +245,13 @@ export function PortfolioSections() {
         <div className="portfolio-footer">
           <a href="#top" className="footer-brand">Joshua James<span>Motion &amp; edit</span></a>
           <p>© {new Date().getFullYear()} Joshua James. All rights reserved.</p>
-          <div><a href="#selected-work">Video ads</a><a href="#about">About</a><a href="#results">Results</a><a href="#top">Back to top ↑</a></div>
+          <div>
+            <a href="#results">Image ads</a>
+            <a href="#selected-work">Video ads</a>
+            <a href="#ads-manager">Ads Manager</a>
+            <a href="#about">About</a>
+            <a href="#top">Back to top ↑</a>
+          </div>
         </div>
       </footer>
     </div>

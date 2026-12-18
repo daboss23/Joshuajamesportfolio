@@ -1,8 +1,7 @@
-# Joshua James — short-form video portfolio
+# Joshua James — Meta ads and campaign results
 
-A dark, full-bleed portfolio built around a mirrored 3D "image stream" hero:
-TikTok covers fly outward from the vanishing point, and **every slide is a
-button** — click one and it plays in a 9:16 lightbox.
+The scroll-driven intro leads into image campaigns, video ads, a Meta Ads
+Manager walkthrough, Joshua’s background, testimonials and contact.
 
 ## Stack
 
@@ -17,29 +16,16 @@ npm run dev     # http://localhost:5173
 npm run build   # static output in dist/
 ```
 
-## Adding your own videos
+## Campaigns
 
-Everything — hero corridor, work grid and player — is driven by one array in
-`src/data/reels.ts`:
-
-```ts
-{
-  id: "my-reel",                 // unique
-  title: "My Reel",
-  poster: "/posters/my-reel.jpg",// vertical 9:16 cover frame
-  alt: "Description of the cover",
-  tiktokUrl: "https://www.tiktok.com/@handle/video/7300000000000000000",
-  // videoSrc: "/videos/my-reel.mp4",  // optional self-hosted file
-  client: "Brand",
-  tags: ["Edit", "Colour"],
-}
-```
-
-- `tiktokUrl` is played through TikTok's official embed (`/embed/v2/<id>`) and
-  also powers the "Open on TikTok" link.
-- `videoSrc` takes priority when set, so you can serve an mp4 for a faster,
-  chrome-free player and still link out to TikTok.
-- Drop posters in `public/` and reference them as `/posters/....jpg`.
+- The four image ads in `src/data/results.ts` link to full-size graphics.
+- `src/components/VideoCampaign.tsx` pairs Switch Nutrition and Float Therapy
+  with their respective results. Enter monetary inputs in cents. The Float Therapy
+  player uses a 4:5 cut that ends before the branded closing slide.
+- `src/components/CampaignClips.tsx` selects additional videos by ID from
+  `src/data/reels.ts`. Only these clips appear in the player. Use
+  `videoSrc` for a local file or `driveId` for a public Google Drive video.
+- `src/components/AdsManagerVideo.tsx` handles the walkthrough and full-screen playback.
 
 ## The arrival scene
 
@@ -66,11 +52,3 @@ ffmpeg -sseof -0.04 -i "$source_clip" -vf "$detail" -frames:v 1 -q:v 3 public/im
 The desktop MP4 and WebM are fallback sources for native seeking. Keep
 every frame a keyframe when replacing them. Touch devices play the lite MP4
 or WebM once. Reduced-motion visitors see the final poster without video.
-
-## Notes
-
-- The hero pauses while the pointer is over it (or a slide has keyboard focus),
-  so slides are easy to hit.
-- Slides are real `<button>`s: tab-navigable, with visible focus rings.
-- The lightbox supports `←` / `→` to move between reels and `Esc` to close.
-- `prefers-reduced-motion` freezes the stream instead of animating it.

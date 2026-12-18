@@ -188,11 +188,10 @@ export function ArrivalScene() {
         scrollTrigger: {
           trigger: stage,
           start: "top top",
-          // The clip occupies 3.2 of 7.6 timeline units. Give it about
-          // 1.55 screens of travel before the hold and the dissolve.
-          end: mode === "scrub" ? "+=370%" : "+=220%",
-          // Pin the frame, animate its contents. ScrollTrigger owns the
-          // transform on whatever it pins — see the note in ScrollShowcase.
+          // Spread the walk-up over about 2.15 screens (3.2 of 7.6 timeline units).
+          // Touch plays the clip independently, so only the reveal needs scroll.
+          end: mode === "scrub" ? "+=510%" : "+=300%",
+          // Pin the frame and animate its contents so ScrollTrigger owns the pin transform.
           pin: ".arrival__stage",
           pinSpacing: true,
           scrub: mode === "scrub" ? 0.85 : 0.6,
@@ -420,11 +419,11 @@ export function ArrivalScene() {
           <div className="arrival__nameblock">
             <p className="arrival__eyebrow">{EYEBROW}</p>
 
-            <h2 id="arrival-title" className="arrival__name" aria-label="Joshua James">
+            <h1 id="arrival-title" className="arrival__name" aria-label="Joshua James">
               <Letters text={FIRST} className="arrival__line arrival__line--first" />
               <Letters text={LAST} className="arrival__line arrival__line--last" />
               <span className="arrival__sheen" aria-hidden="true" />
-            </h2>
+            </h1>
 
             <p className="arrival__kicker">{KICKER}</p>
             <p className="arrival__blurb">{BLURB}</p>
